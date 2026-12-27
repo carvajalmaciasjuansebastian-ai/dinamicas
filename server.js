@@ -111,10 +111,12 @@ function inicializarBaseDeDatos() {
             p1 REAL,
             p2 REAL,
             p3 REAL,
+            p4 REAL,
             flyer TEXT
         )`, (err) => {
             if (!err) {
                 db.run(`ALTER TABLE sorteos ADD COLUMN flyer TEXT`, () => {});
+                db.run(`ALTER TABLE sorteos ADD COLUMN p4 REAL DEFAULT 0`, () => {});
             }
         });
 
@@ -128,7 +130,7 @@ function inicializarBaseDeDatos() {
         )`, () => {
             db.get(`SELECT COUNT(*) as count FROM sorteos`, (err, row) => {
                 if (row && row.count === 0) {
-                    db.run(`INSERT INTO sorteos (nombre, fecha, hora, valor, p1, p2, p3) VALUES ('general', '', '', 15000, 0, 0, 0)`);
+                    db.run(`INSERT INTO sorteos (nombre, fecha, hora, valor, p1, p2, p3, p4) VALUES ('general', '', '', 15000, 0, 0, 0, 0)`);
                 }
             });
         });
@@ -241,6 +243,7 @@ app.get('/api/config', (req, res) => {
                 p1: row.p1,
                 p2: row.p2,
                 p3: row.p3,
+                p4: row.p4 || 0,
                 flyer: row.flyer
             };
         });
@@ -250,18 +253,19 @@ app.get('/api/config', (req, res) => {
 
 // 2. Guardar o actualizar configuración / premios de un sorteo
 app.post('/api/config', (req, res) => {
-    const { nombre, fecha, hora, valor, p1, p2, p3 } = req.body;
+    const { nombre, fecha, hora, valor, p1, p2, p3, p4 } = req.body;
     
-    db.run(`INSERT INTO sorteos (nombre, fecha, hora, valor, p1, p2, p3) 
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+    db.run(`INSERT INTO sorteos (nombre, fecha, hora, valor, p1, p2, p3, p4) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(nombre) DO UPDATE SET 
             fecha=coalesce(?, fecha), 
             hora=coalesce(?, hora), 
             valor=coalesce(?, valor), 
             p1=coalesce(?, p1), 
             p2=coalesce(?, p2), 
-            p3=coalesce(?, p3)`,
-        [nombre, fecha, hora, valor, p1, p2, p3, fecha, hora, valor, p1, p2, p3],
+            p3=coalesce(?, p3),
+            p4=coalesce(?, p4)`,
+        [nombre, fecha, hora, valor, p1, p2, p3, p4, fecha, hora, valor, p1, p2, p3, p4],
         function(err) {
             if (err) return res.status(500).json({ error: err.message });
             res.json({ success: true, message: 'Configuración guardada correctamente' });
@@ -274,7 +278,7 @@ app.post('/api/sorteos/crear', (req, res) => {
     const { nombre } = req.body;
     if (!nombre) return res.status(400).json({ error: 'Nombre de sorteo requerido' });
 
-    db.run(`INSERT OR IGNORE INTO sorteos (nombre, fecha, hora, valor, p1, p2, p3) VALUES (?, '', '', 15000, 0, 0, 0)`, [nombre], function(err) {
+    db.run(`INSERT OR IGNORE INTO sorteos (nombre, fecha, hora, valor, p1, p2, p3, p4) VALUES (?, '', '', 15000, 0, 0, 0, 0)`, [nombre], function(err) {
         if (err) return res.status(500).json({ error: err.message });
         res.json({ success: true, message: 'Sorteo creado con éxito' });
     });
@@ -377,3 +381,4 @@ app.post('/api/notificar-pedido', async (req, res) => {
 app.listen(PORT, () => {
     console.log(`Servidor de Suerte Real corriendo en el puerto ${PORT}`);
 });
+```[cite: 8]
