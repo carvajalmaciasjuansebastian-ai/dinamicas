@@ -381,4 +381,3 @@ app.post('/api/notificar-pedido', async (req, res) => {
 app.listen(PORT, () => {
     console.log(`Servidor de Suerte Real corriendo en el puerto ${PORT}`);
 });
-```[cite: 8]
